@@ -1,0 +1,118 @@
+{
+  "name": "sentiel-aml",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sentinel-aml-alert",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "842b3707-b1b4-4cbf-bcfa-9b3942add75e",
+      "name": "Webhook",
+      "webhookId": "992cb69a-2078-4d40-afbf-50f99e392683"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3.5-flash-lite",
+          "mode": "list",
+          "cachedResultName": "Gemini 3.5 Flash Lite"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Sen kıdemli bir banka Uyum (AML) Analistisin. Aşağıdaki şüpheli işlem verisini inceleyerek uyum ekibi için kısa ve resmi bir Şüpheli İşlem Bildirimi (SAR) özeti hazırla:\n\n- İşlem ID: {{ $json.body.transaction_id }}\n- Hesap No: {{ $json.body.account_id }}\n- Tutar: {{ $json.body.amount }} {{ $json.body.currency }}\n- Ülke: {{ $json.body.country_code }}\n- Risk Skoru: {{ $json.body.risk_score }}/100\n- Tetiklenen Kurallar: {{ $json.body.reasons }}\n\nYanıtı yalnızca şu 3 kısa başlık altında ver:\n1. Olay Özeti\n2. Tespit Edilen Risk Göstergeleri\n3. Önerilen Acil Aksiyon"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "caafb7f8-2365-4dec-b082-1f77545142fb",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Z7IRQ5hAw3vlFESG",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "ziyahaskatar@gmail.com",
+        "subject": "=[SentinelAML] Yüksek Riskli İşlem Uyarısı - İşlem #{{ $('Webhook').item.json.body.transaction_id }} (Skor: {{ $('Webhook').item.json.body.risk_score }}/100)",
+        "emailType": "text",
+        "message": "={{ $json.content.parts[0].text }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        576,
+        0
+      ],
+      "id": "c2073d50-6167-431b-8193-a604a759b383",
+      "name": "Send a message",
+      "webhookId": "9997d2db-f1ae-4b11-8bd8-974df197604e",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ElD1BxjiyhdevAkl",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "8e53791e-08de-4311-9fdc-ca2ebd77350a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "bb39f7f787aedece98d41e1def3309686905f28b2bbfe5600b014ac60a30ded8"
+  },
+  "nodeGroups": [],
+  "id": "rpt91mTLbDjIm2uy",
+  "tags": []
+}
